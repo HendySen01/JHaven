@@ -8,6 +8,7 @@ import {
 } from '../../domain/audio';
 import {
   TRACK_IDS,
+  TRACKS,
   type AudioMix,
   type AudioSnapshot,
   type PlaybackStatus,
@@ -96,11 +97,21 @@ export class AudioEngine {
       masterVolumeToGain(this.masterVolume),
     );
     this.fadeEnvelope = new GainEnvelope(context, this.fade.gain, 0);
-    for (const id of TRACK_IDS)
+    for (const id of TRACK_IDS) {
+      const track = TRACKS[id];
+      const file = 'file' in track ? track.file : `${id}.wav`;
       this.tracks.set(
         id,
-        new AudioTrack(id, `/audio/${id}.wav`, context, this.fade, this.emit, this.options.fetcher),
+        new AudioTrack(
+          id,
+          `/audio/${encodeURIComponent(file)}`,
+          context,
+          this.fade,
+          this.emit,
+          this.options.fetcher,
+        ),
       );
+    }
     context.onstatechange = () => {
       if (this.disposed || this.context !== context || this.intent !== 'playing') return;
       if (context.state !== 'running' && this.status === 'playing') {

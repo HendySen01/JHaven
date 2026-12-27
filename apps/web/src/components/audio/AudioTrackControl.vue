@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AudioLines, CloudRain, Heart, Play, Square, Waves, Wind } from '@lucide/vue';
+import { AudioLines, CloudRain, Heart, Play, Snowflake, Square, Waves, Wind } from '@lucide/vue';
 import { TRACKS, type AudioMix, type TrackId, type TrackSnapshot } from '../../types/audio';
 import { trackNotes } from '../../domain/audio';
 import VolumeSlider from './VolumeSlider.vue';
@@ -12,7 +12,7 @@ defineProps<{
   auditioning: boolean;
 }>();
 defineEmits<{ toggle: []; volume: [value: number]; favorite: []; audition: [] }>();
-const icons = { rain: CloudRain, ocean: Waves, wind: Wind } as const;
+const icons = { rain: CloudRain, ocean: Waves, wind: Wind, 'jialing-asmr': Snowflake } as const;
 const loadLabels = { idle: '待播放', loading: '正在加载…', ready: '已就绪', error: '加载失败' };
 </script>
 <template>

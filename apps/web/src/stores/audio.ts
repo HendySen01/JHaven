@@ -150,6 +150,7 @@ export const useAudioStore = defineStore('audio', () => {
       presets.value = saved.presets;
       favorites.value = saved.favorites;
       identify(saved.currentPresetId);
+      if (!saved.jialingFavoriteApplied) persist(true);
     } catch {
       storageMessage.value = '本地声音偏好无法读取，已使用默认混音。你可以重新设置。';
     }
@@ -165,7 +166,7 @@ export const useAudioStore = defineStore('audio', () => {
     currentName.value = match?.name ?? '自定义混音';
     currentId.value = match?.id ?? null;
   }
-  function persist() {
+  function persist(silent = false) {
     try {
       localStorage.setItem(
         AUDIO_STORAGE_KEY,
@@ -180,9 +181,12 @@ export const useAudioStore = defineStore('audio', () => {
               ? practicePrevious.previousId
               : currentId.value,
           favorites: favorites.value,
+          jialingFavoriteApplied: true,
         }),
       );
-      storageMessage.value = '声音偏好已保存在当前浏览器，不上传；上次混音可手动恢复，不自动播放。';
+      if (!silent)
+        storageMessage.value =
+          '声音偏好已保存在当前浏览器，不上传；上次混音可手动恢复，不自动播放。';
       return true;
     } catch {
       storageMessage.value = '当前混音已生效，但浏览器无法保存，刷新后可能丢失。';

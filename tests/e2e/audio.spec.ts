@@ -144,11 +144,11 @@ test('声音库筛选、收藏、单独试听、默认收声选项及静音', as
   await expect(page.getByRole('heading', { name: '声音用途与研究依据' })).toBeVisible();
 });
 
-test('当前目录的所有 WAV 在同一原生音频图解码和混合', async ({ page }) => {
+test('当前目录的所有音轨 在同一原生音频图解码和混合', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/relax');
   const player = page.locator('#ambient-player');
-  const count = 19;
+  const count = 20;
   const tracks = player.getByRole('switch');
   await expect(tracks).toHaveCount(count);
   const switches = await tracks.all();
@@ -442,4 +442,27 @@ test('恢复前已经到期的会话不提示播放', async ({ page }) => {
   await page.reload();
   expect((await readAudioProbe(page)).contexts).toBe(0);
   await expect(player.getByRole('button', { name: '继续上次播放' })).toHaveCount(0);
+});
+test('佳玲ASMR 原件可解码，默认收藏可取消并重新收藏', async ({ page }) => {
+  await page.goto('/relax');
+  const favorite = page.getByRole('button', { name: '收藏佳玲ASMR' });
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+  expect((await readAudioProbe(page)).active).toBe(0);
+  await favorite.click();
+  await page.reload();
+  await expect(favorite).toHaveAttribute('aria-pressed', 'false');
+  await favorite.click();
+  await page.getByLabel('声音分类').selectOption('favorites');
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+  const response = page.waitForResponse((r) =>
+    decodeURIComponent(r.url()).endsWith('/audio/佳玲ASMR.mp4'),
+  );
+  await page.getByRole('button', { name: '试听佳玲ASMR' }).click();
+  expect((await response).status()).toBe(200);
+  await expect.poll(async () => (await readAudioProbe(page)).active).toBe(1);
+  const duration = await page.evaluate(
+    () => [...window.__jhavenAudioProbe.voices][0]!.buffer!.duration,
+  );
+  expect(Math.abs(duration - 19.48)).toBeLessThan(0.06);
+  await expect.poll(async () => (await readAudioProbe(page)).rms).toBeGreaterThan(0);
 });

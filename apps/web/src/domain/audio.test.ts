@@ -19,7 +19,42 @@ describe('声音预设持久化', () => {
     expect(loaded.mix.rain.volume).toBe(21);
     expect(loaded.mix.pink.enabled).toBe(false);
     expect(loaded.presets[0]?.mix.stream.enabled).toBe(false);
-    expect(loaded.favorites).toEqual(['pink']);
+    expect(loaded.favorites).toEqual(['pink', 'jialing-asmr']);
+  });
+  it('新旧设备仅初始化一次默认收藏，取消后重新初始化仍为空缺', () => {
+    for (const initial of [
+      null,
+      JSON.stringify({
+        ...defaultAudio(),
+        jialingFavoriteApplied: undefined,
+        favorites: ['fan', 'jialing-asmr'],
+        masterVolume: 28,
+      }),
+    ]) {
+      let raw = initial;
+      vi.stubGlobal('localStorage', {
+        getItem: (key: string) => (key === AUDIO_STORAGE_KEY ? raw : null),
+        setItem: (key: string, value: string) => {
+          if (key === AUDIO_STORAGE_KEY) raw = value;
+        },
+      });
+      const open = () => {
+        setActivePinia(createPinia());
+        const store = useAudioStore();
+        store.initialize();
+        store.initialize();
+        return store;
+      };
+      const first = open();
+      expect(first.favorites).toEqual(initial ? ['fan', 'jialing-asmr'] : ['jialing-asmr']);
+      expect(parseSavedAudio(raw).jialingFavoriteApplied).toBe(true);
+      first.toggleFavorite('jialing-asmr');
+      first.dispose();
+      const next = open();
+      expect(next.favorites).toEqual(initial ? ['fan'] : []);
+      expect(next.masterVolume).toBe(initial ? 28 : 45);
+      next.dispose();
+    }
   });
   it('与内置配比相同的自定义场景仍恢复自己的名称', () => {
     const map = new Map<string, string>();

@@ -55,6 +55,13 @@
     "category": "texture",
     "presetOptional": true
   },
+  "jialing-asmr": {
+    "name": "佳玲ASMR",
+    "english": "",
+    "category": "texture",
+    "file": "佳玲ASMR.mp4",
+    "presetOptional": true
+  },
   "spicy-noodle-swallow": {
     "name": "火鸡面吞咽声",
     "english": "Spicy Noodle Swallowing",

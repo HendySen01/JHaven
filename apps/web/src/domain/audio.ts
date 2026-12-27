@@ -136,6 +136,7 @@ export interface SavedAudio {
   presets: SoundPreset[];
   currentPresetId: string | null;
   favorites: TrackId[];
+  jialingFavoriteApplied: boolean;
 }
 export function defaultAudio(): SavedAudio {
   return {
@@ -144,7 +145,8 @@ export function defaultAudio(): SavedAudio {
     masterVolume: 45,
     presets: [],
     currentPresetId: 'rain',
-    favorites: [],
+    favorites: ['jialing-asmr'],
+    jialingFavoriteApplied: false,
   };
 }
 export function parseSavedAudio(raw: string | null): SavedAudio {
@@ -194,8 +196,12 @@ export function parseSavedAudio(raw: string | null): SavedAudio {
       ? value.currentPresetId
       : null;
   const favorites = 'favorites' in value && Array.isArray(value.favorites) ? value.favorites : [];
+  const jialingFavoriteApplied =
+    'jialingFavoriteApplied' in value && value.jialingFavoriteApplied === true;
+  if (!jialingFavoriteApplied) favorites.push('jialing-asmr');
   return {
     version: 1,
+    jialingFavoriteApplied,
     mix: parseMix(value.mix),
     masterVolume: value.masterVolume,
     presets,

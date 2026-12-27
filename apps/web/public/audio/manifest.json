@@ -374,5 +374,27 @@
     "bytes": 6596140,
     "sha256": "99f002c3e851ae6ad7bcfba94a127aba5163d56f4cb437952ea6059406eff1c8",
     "verifiedOn": "2026-11-26"
+  },
+  {
+    "id": "jialing-asmr",
+    "name": "佳玲ASMR",
+    "author": null,
+    "source": "佳玲ASMR.mp4",
+    "sourceFile": "佳玲ASMR.mp4",
+    "sourceSha256": "7356a27b14c98d27a93b3de8344d40ab3354079090c6da2b80a211c8b136ec76",
+    "sourceSeconds": 19.477,
+    "sourceChannels": 2,
+    "inputRmsDb": -44.3,
+    "changes": "原文件直接使用，未处理。",
+    "license": null,
+    "distribution": "maintainer-confirmed",
+    "licenseUrl": null,
+    "file": "佳玲ASMR.mp4",
+    "format": "MP4 AAC stereo",
+    "sampleRate": 48000,
+    "seconds": 19.477,
+    "bytes": 625507,
+    "sha256": "7356a27b14c98d27a93b3de8344d40ab3354079090c6da2b80a211c8b136ec76",
+    "verifiedOn": "2026-12-27"
   }
 ]

@@ -13,6 +13,7 @@ const maintainerApproved = new Set([
   'lego-rustle',
   'leaf-steps',
   'crispy-squishy',
+  'jialing-asmr',
   'beef-rice-swallow',
   'spicy-noodle-swallow',
 ]);
@@ -25,13 +26,14 @@ const approvedOriginals = new Map([
   ['soft-chew', 'https://freesound.org/people/89o_dev/sounds/680180/'],
   ['fan', 'https://freesound.org/people/TimBahrij/sounds/191580/'],
 ]);
-const wavFiles = (await readdir(base)).filter((file) => file.endsWith('.wav')).sort();
+const audioFiles = (await readdir(base)).filter((file) => /\.(wav|mp4)$/i.test(file)).sort();
+const filename = (id) => (id === 'jialing-asmr' ? '佳玲ASMR.mp4' : `${id}.wav`);
 if (
   !Array.isArray(manifest) ||
   manifest.length !== ids.length ||
-  JSON.stringify(wavFiles) !== JSON.stringify(ids.map((id) => `${id}.wav`).sort())
+  JSON.stringify(audioFiles) !== JSON.stringify(ids.map(filename).sort())
 )
-  throw new Error('声音目录、清单与 WAV 文件必须逐项一致');
+  throw new Error('声音目录、清单与 音频文件必须逐项一致');
 const dB = (value) => 20 * Math.log10(Math.max(1e-12, value));
 const metrics = [];
 for (const id of ids) {
@@ -41,7 +43,8 @@ for (const id of ids) {
   const recorded = catalog[id].category === 'nature' || (approved && asset?.license === 'CC0-1.0');
   if (
     !asset ||
-    asset.file !== `${id}.wav` ||
+    asset.file !== filename(id) ||
+    (catalog[id].file ?? `${id}.wav`) !== asset.file ||
     (!confirmed && !asset.author) ||
     !asset.name ||
     !asset.changes ||
@@ -72,6 +75,21 @@ for (const id of ids) {
     createHash('sha256').update(data).digest('hex') !== asset.sha256
   )
     throw new Error(`音轨校验失败：${id}`);
+  // 原样发布的 AAC 以浏览器实测过的原件哈希锁定，不能按 WAV 解析。
+  if (id === 'jialing-asmr') {
+    if (
+      asset.sha256 !== '7356a27b14c98d27a93b3de8344d40ab3354079090c6da2b80a211c8b136ec76' ||
+      asset.sourceSha256 !== asset.sha256 ||
+      asset.sourceFile !== asset.file ||
+      asset.seconds !== 19.477 ||
+      asset.sampleRate !== 48000 ||
+      asset.sourceChannels !== 2 ||
+      data.toString('ascii', 4, 8) !== 'ftyp' ||
+      !data.includes('mp4a')
+    )
+      throw new Error('佳玲ASMR 原件或格式不符');
+    continue;
+  }
   const limits = longTrackLimits.get(id);
   const rate = 32000;
   const bytes = data.length - 44;
@@ -178,4 +196,4 @@ const failures = metrics.filter((m) => {
   );
 });
 if (failures.length) throw new Error(`需要重新审核音轨：${failures.map((m) => m.id).join('、')}`);
-console.info(`${ids.length} 条公开音轨通过清单、哈希、格式及 PCM 质量检查。`);
+console.info(`${ids.length} 条公开音轨通过清单、哈希、格式检查，PCM 质量检查仅适用于 WAV。`);
